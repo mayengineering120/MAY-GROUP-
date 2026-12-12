@@ -321,6 +321,24 @@ test('admin can paste the Google Search Console verification tag', async () => {
   assert.match(home, /content="AbC123_xyz-987654321"/, 'an invalid paste keeps the previous code');
 });
 
+test('enquiries can be cleared at once: staff mark all handled, only admins delete all', async () => {
+  for (const name of ['Ann One', 'Ben Two']) {
+    const _csrf = await visitor.csrf('/contact');
+    await visitor.post('/contact', { _csrf, name, email: 'x@example.com', message: 'Hello there' });
+  }
+  let _csrf = await staff.csrf('/staff/enquiries');
+  assert.strictEqual((await staff.post('/staff/enquiries/delete-all', { _csrf })).status, 403, 'staff cannot delete all');
+  await staff.post('/staff/enquiries/mark-all-handled', { _csrf });
+  assert.match((await staff.get('/staff/enquiries')).body, /No open enquiries/);
+  assert.match((await staff.get('/staff/enquiries?show=all')).body, /Ann One/, 'handled enquiries are kept');
+
+  _csrf = await admin.csrf('/staff/enquiries');
+  await admin.post('/staff/enquiries/delete-all', { _csrf });
+  const all = (await admin.get('/staff/enquiries?show=all')).body;
+  assert.doesNotMatch(all, /Ann One|Ben Two/);
+  assert.match(all, /No enquiries yet/);
+});
+
 test('only admins can delete listings', async () => {
   const _csrf = await staff.csrf('/staff/machinery');
   assert.strictEqual((await staff.post(`/staff/machinery/${machineId}/delete`, { _csrf })).status, 403);

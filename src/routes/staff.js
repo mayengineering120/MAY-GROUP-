@@ -253,7 +253,22 @@ router.get('/enquiries', (req, res) => {
        ORDER BY e.created_at DESC LIMIT 500`,
     )
     .all();
-  res.render('staff/enquiries', { title: 'Enquiries', enquiries, show });
+  const counts = db.prepare('SELECT COUNT(*) AS total, COALESCE(SUM(handled = 0), 0) AS open FROM enquiries').get();
+  res.render('staff/enquiries', { title: 'Enquiries', enquiries, show, counts });
+});
+
+// Clear the inbox in one go: any staff member can mark everything handled (kept for the record);
+// only administrators can delete every enquiry permanently.
+router.post('/enquiries/mark-all-handled', verifyCsrf, (req, res) => {
+  const { changes } = db.prepare('UPDATE enquiries SET handled = 1, handled_by = ? WHERE handled = 0').run(req.user.id);
+  flash(req, 'success', `${changes} ${changes === 1 ? 'enquiry' : 'enquiries'} marked as handled.`);
+  res.redirect('/staff/enquiries?show=all');
+});
+
+router.post('/enquiries/delete-all', requireAdmin, verifyCsrf, (req, res) => {
+  const { changes } = db.prepare('DELETE FROM enquiries').run();
+  flash(req, 'success', `All enquiries deleted (${changes}).`);
+  res.redirect('/staff/enquiries');
 });
 
 router.post('/enquiries/:id/handled', verifyCsrf, (req, res) => {

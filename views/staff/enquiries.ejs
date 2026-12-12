@@ -1,5 +1,23 @@
 <%- include('../partials/staff-header') %>
-<div class="page-title"><h1>Enquiries</h1></div>
+<div class="page-title">
+  <h1>Enquiries</h1>
+  <% if (counts.total) { %>
+  <div class="row-actions">
+    <% if (counts.open) { %>
+      <form method="post" action="/staff/enquiries/mark-all-handled" class="inline">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <button class="btn btn-small" type="submit" data-confirm="Mark all <%= counts.open %> open enquiries as handled?">Mark all as handled</button>
+      </form>
+    <% } %>
+    <% if (user.role === 'admin') { %>
+      <form method="post" action="/staff/enquiries/delete-all" class="inline">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <button class="btn btn-small btn-danger" type="submit" data-confirm="Permanently delete ALL <%= counts.total %> enquiries? This cannot be undone.">Delete all</button>
+      </form>
+    <% } %>
+  </div>
+  <% } %>
+</div>
 <nav class="tabs" aria-label="Filter">
   <a href="/staff/enquiries"<%- show === 'open' ? ' aria-current="true"' : '' %>>Open</a>
   <a href="/staff/enquiries?show=all"<%- show === 'all' ? ' aria-current="true"' : '' %>>All</a>
