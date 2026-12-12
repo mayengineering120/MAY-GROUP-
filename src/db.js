@@ -103,7 +103,7 @@ const DEFAULT_SETTINGS = {
     'Edit this text from the staff portal under Company Details.',
   services: 'Engineering\nHeavy equipment\nMachinery trading\nMachinery rental\nReal estate\nEquipment sourcing',
   ceo_name: 'Ghalib Darwish',
-  phone: '+971 7378304\n+971 7865596\n+92 332 7378305',
+  phone: '+971 50 7378304\n+971 7865596\n+92 332 7378305',
   whatsapp: '+92 332 7378305',
   email: 'musbahalyaqootengineering@gmail.com',
   notify_email: 'musbahalyaqootengineering@gmail.com',
@@ -173,6 +173,9 @@ const ONE_OFF_MIGRATIONS = {
     db.prepare(
       "UPDATE settings SET value = value || char(10) || 'Real estate' WHERE key = 'services' AND value NOT LIKE '%real estate%'",
     ).run(),
+  // The UAE mobile number was missing its "50" prefix.
+  '2026-12-phone-uae-mobile-prefix': () =>
+    db.prepare("UPDATE settings SET value = replace(value, '+971 7378304', '+971 50 7378304') WHERE key = 'phone'").run(),
 };
 for (const [name, run] of Object.entries(ONE_OFF_MIGRATIONS)) {
   if (db.prepare('SELECT 1 FROM migrations WHERE name = ?').get(name)) continue;

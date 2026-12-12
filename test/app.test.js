@@ -69,8 +69,9 @@ test('first run redirects to setup and creates an admin', async () => {
 test('default company details show the CEO, phone numbers and opening hours', async () => {
   const about = await visitor.get('/about');
   assert.match(about.body, /Ghalib Darwish/);
-  for (const n of ['+971 7378304', '+971 7865596', '+92 332 7378305']) assert.ok(about.body.includes(n), n);
+  for (const n of ['+971 50 7378304', '+971 7865596', '+92 332 7378305']) assert.ok(about.body.includes(n), n);
   assert.match(about.body, /href="tel:\+923327378305"/);
+  assert.match(about.body, /href="tel:\+971507378304"/);
   assert.match(about.body, /7:00 AM – 6:00 PM/);
   assert.match(about.body, /Friday &amp; Saturday: Closed/);
   assert.match(about.body, /href="https:\/\/wa\.me\/923327378305\?text=Hello%20MAY%20Group/, 'floating WhatsApp button');
